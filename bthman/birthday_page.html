@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>С Днём Рождения, Виталик!</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      overflow: hidden;
+      text-align: center;
+      color: red;
+      background: url('https://avatars.dzeninfra.ru/get-zen_doc/5231858/pub_6345f06defe1e4711abe1fa7_634606e494270830e3fe23a9/scale_1200') no-repeat center center/cover;
+      background-size: cover;
+    }
+    h1, p {
+      margin: 0.5em;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>С Днём Рождения, Виталик! 🎉</h1>
+    <p>Этот сайт я сделал на коленке, но не один — извини, так вышло. Я без подарка физического, но зато с цифровым поздравляю тебя<br>
+    Желаю счастья, всего хорошего, чтобы рос и не болел, всех благ тебе, скорейшего окончания того пиздеца, который творится в мире, и чтобы у тебя всё всегда было так, как ты того желаешь. Не грусти и чаще улыбайся, ну и главное — хуй до колен 😎<br>
+    Пусть спина и колени не болят, и чтобы сам не покрывался плесенью, старина</p>
+  </div>
+
+  <!-- Музыка -->
+  <audio id="music" src="Videoclub Mai.mp3" loop></audio>
+
+  <!-- Фейерверк -->
+  <canvas id="fireworks"></canvas>
+  <script>
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+
+    function random(min, max) { return Math.random() * (max - min) + min; }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = random(2, 4);
+        this.color = color;
+        this.vx = random(-3, 3);
+        this.vy = random(-5, -1);
+        this.alpha = 1;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.01;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function createFirework() {
+      const colors = ['#ff0', '#f0f', '#0ff', '#f00', '#0f0', '#00f'];
+      const x = random(100, canvas.width - 100);
+      const y = random(100, canvas.height / 2);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 50; i++) {
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.alpha <= 0) particles.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+
+    setInterval(createFirework, 800);
+    animate();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Воспроизведение музыки после клика
+    document.body.addEventListener('click', () => {
+      document.getElementById('music').play();
+    });
+  </script>
+</body>
+</html>
